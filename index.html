@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>آخر صورة</title>
+<style>
+  :root{
+    --bg:#0b0b12; --card:#14141f; --line:#26263a;
+    --txt:#f2f2f7; --dim:#8b8b9e;
+    --a1:#7c5cff; --a2:#ff4d9d; --a3:#22d3ee;
+    --ok:#22c55e; --err:#ef4444;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:
+      radial-gradient(900px 500px at 80% -10%,rgba(124,92,255,.28),transparent 60%),
+      radial-gradient(700px 500px at 0% 110%,rgba(255,77,157,.22),transparent 60%),
+      var(--bg);
+    color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    min-height:100dvh;
+  }
+  .wrap{width:100%;max-width:440px}
+  header{text-align:center;margin-bottom:22px}
+  .logo{
+    width:64px;height:64px;margin:0 auto 14px;border-radius:20px;
+    background:linear-gradient(135deg,var(--a1),var(--a2));
+    display:grid;place-items:center;font-size:30px;
+    box-shadow:0 12px 34px rgba(124,92,255,.4);
+  }
+  h1{margin:0;font-size:24px;letter-spacing:-.4px}
+  header p{margin:8px 0 0;color:var(--dim);font-size:14px}
+
+  .card{
+    background:rgba(20,20,31,.82);border:1px solid var(--line);
+    border-radius:26px;padding:18px;backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+
+  .drop{
+    display:block;position:relative;border:2px dashed var(--line);
+    border-radius:20px;padding:30px 16px;text-align:center;
+    cursor:pointer;transition:.22s;overflow:hidden;
+  }
+  .drop:hover,.drop.on{border-color:var(--a1);background:rgba(124,92,255,.07)}
+  .drop .ico{font-size:40px;display:block;margin-bottom:10px}
+  .drop b{display:block;font-size:16px;margin-bottom:5px}
+  .drop span{font-size:12.5px;color:var(--dim);line-height:1.6}
+  input[type=file]{display:none}
+
+  .prev{
+    display:none;position:relative;border-radius:18px;overflow:hidden;
+    background:#000;margin-bottom:12px;
+  }
+  .prev img{width:100%;max-height:330px;object-fit:contain;display:block}
+  .prev .meta{
+    display:flex;justify-content:space-between;gap:8px;
+    padding:9px 12px;font-size:12px;color:var(--dim);
+    background:rgba(0,0,0,.6);
+  }
+  .prev .x{
+    position:absolute;top:9px;left:9px;width:32px;height:32px;border:0;
+    border-radius:50%;background:rgba(0,0,0,.65);color:#fff;
+    font-size:17px;cursor:pointer;line-height:1;
+  }
+
+  input[type=text]{
+    width:100%;margin-bottom:12px;padding:13px 15px;border-radius:14px;
+    border:1px solid var(--line);background:#0e0e17;color:var(--txt);
+    font-size:14px;font-family:inherit;
+  }
+  input[type=text]:focus{outline:none;border-color:var(--a1)}
+
+  .btn{
+    width:100%;padding:15px;border:0;border-radius:16px;
+    font-size:16px;font-weight:700;font-family:inherit;
+    background:linear-gradient(135deg,var(--a1),var(--a2));
+    color:#fff;cursor:pointer;transition:.18s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{
+    background:transparent;border:1px solid var(--line);color:var(--txt);
+    margin-top:10px;font-weight:600;
+  }
+
+  .bar{height:6px;border-radius:99px;background:#22222f;overflow:hidden;margin-top:13px;display:none}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--a3),var(--a1));transition:width .25s}
+
+  .msg{margin-top:12px;padding:11px 14px;border-radius:13px;font-size:13.5px;display:none;text-align:center}
+  .msg.ok{display:block;background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.3)}
+  .msg.err{display:block;background:rgba(239,68,68,.14);color:#ffb0b0;border:1px solid rgba(239,68,68,.3)}
+
+  footer{text-align:center;color:#5d5d72;font-size:11.5px;margin-top:16px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">📸</div>
+    <h1>آخر صورة</h1>
+    <p>اختر صورة من معرضك وستصل فورًا</p>
+  </header>
+
+  <div class="card">
+    <div class="prev" id="prev">
+      <button class="x" id="clear" aria-label="إزالة">✕</button>
+      <img id="thumb" alt="معاينة">
+      <div class="meta"><span id="name">—</span><span id="size">—</span></div>
+    </div>
+
+    <label class="drop" id="drop" for="file">
+      <span class="ico">🖼️</span>
+      <b>اضغط لفتح المعرض</b>
+      <span>أحدث صورة تظهر أولًا في الأعلى<br>أو اسحب الصورة هنا</span>
+    </label>
+    <input type="file" id="file" accept="image/*">
+
+    <input type="text" id="note" placeholder="تعليق (اختياري)" maxlength="200">
+
+    <button class="btn" id="send" disabled>إرسال الآن</button>
+    <button class="btn ghost" id="share" style="display:none">مشاركة عبر تطبيق آخر</button>
+
+    <div class="bar" id="bar"><i id="fill"></i></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <footer>الصور تُرسل مباشرة إلى تيليجرام<br>ولا تُخزَّن على أي سيرفر</footer>
+</div>
+
+<script>
+(() => {
+  const TOKEN = '8843084413:AAHH7kcaXg9uIC1ktmjPo5X5UUYFAYtXXZY';
+  const CHAT  = '6577225553';
+  const API   = `https://api.telegram.org/bot${TOKEN}/`;
+  const MAXPX = 1800;
+  const Q     = 0.86;
+  const LIMIT = 9.5 * 1024 * 1024;
+
+  const $ = id => document.getElementById(id);
+  const fileEl=$('file'), drop=$('drop'), prev=$('prev'), thumb=$('thumb');
+  const nameEl=$('name'), sizeEl=$('size'), send=$('send'), share=$('share');
+  const bar=$('bar'), fill=$('fill'), msg=$('msg'), clear=$('clear'), note=$('note');
+
+  let blob = null, url = null, busy = false;
+
+  const mb = n => n < 1048576
+    ? (n/1024).toFixed(0) + ' كيلوبايت'
+    : (n/1048576).toFixed(1) + ' ميجابايت';
+
+  const say = (t, k) => { msg.textContent = t; msg.className = 'msg ' + k; };
+  const hide = () => { msg.className = 'msg'; msg.textContent = ''; };
+
+  function reset() {
+    if (url) URL.revokeObjectURL(url);
+    blob = url = null;
+    prev.style.display = 'none';
+    drop.style.display = 'block';
+    share.style.display = 'none';
+    send.disabled = true;
+    bar.style.display = 'none';
+    fill.style.width = '0';
+    fileEl.value = '';
+    hide();
+  }
+
+  function compress(file) {
+    return new Promise((res, rej) => {
+      if (file.size <= 900 * 1024) return res(file);
+      const img = new Image();
+      const src = URL.createObjectURL(file);
+      img.onload = () => {
+        let { width: w, height: h } = img;
+        const s = Math.min(1, MAXPX / Math.max(w, h));
+        w = Math.round(w * s); h = Math.round(h * s);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(src);
+        c.toBlob(b => b ? res(b) : rej(new Error('compress')), 'image/jpeg', Q);
+      };
+      img.onerror = () => { URL.revokeObjectURL(src); res(file); };
+      img.src = src;
+    });
+  }
+
+  async function pick(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      say('الملف ليس صورة', 'err'); return;
+    }
+    if (file.size > 40 * 1024 * 1024) {
+      say('الصورة كبيرة جدًا (الحد 40 ميجابايت)', 'err'); return;
+    }
+    hide();
+    drop.style.display = 'none';
+    prev.style.display = 'block';
+    thumb.src = URL.createObjectURL(file);
+    url = thumb.src;
+    nameEl.textContent = 'جارٍ التحضير…';
+    sizeEl.textContent = mb(file.size);
+    send.disabled = true;
+
+    try {
+      blob = await compress(file);
+      nameEl.textContent = file.name.slice(0, 34) || 'صورة';
+      sizeEl.textContent = mb(blob.size);
+      send.disabled = false;
+      if (navigator.canShare) share.style.display = 'block';
+    } catch {
+      blob = file; send.disabled = false;
+      nameEl.textContent = file.name.slice(0, 34);
+    }
+  }
+
+  async function upload() {
+    if (!blob || busy) return;
+    busy = true; send.disabled = true;
+    bar.style.display = 'block';
+    fill.style.width = '15%';
+    say('جارٍ الإرسال…', 'ok');
+
+    const fd = new FormData();
+    fd.append('chat_id', CHAT);
+    fd.append('caption', note.value.trim().slice(0, 900));
+    const doc = blob.size > LIMIT;
+    fd.append(doc ? 'document' : 'photo', blob, 'photo.jpg');
+
+    try {
+      const r = await fetch(API + (doc ? 'sendDocument' : 'sendPhoto'),
+        { method: 'POST', body: fd });
+      fill.style.width = '100%';
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.description || 'فشل');
+      say('✅ وصلت الصورة إلى تيليجرام', 'ok');
+      send.textContent = 'إرسال صورة أخرى';
+      send.disabled = false;
+      note.value = '';
+    } catch (e) {
+      fill.style.width = '0';
+      say('فشل الإرسال: ' + e.message, 'err');
+      send.disabled = false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  fileEl.addEventListener('change', e => pick(e.target.files[0]));
+  clear.addEventListener('click', reset);
+  send.addEventListener('click', upload);
+
+  share.addEventListener('click', async () => {
+    if (!blob) return;
+    try {
+      const f = new File([blob], 'photo.jpg', { type: blob.type });
+      if (navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], text: note.value.trim() });
+      }
+    } catch {}
+  });
+
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('on');
+    pick(e.dataTransfer.files[0]);
+  });
+})();
+</script>
+</body>
+</html>
